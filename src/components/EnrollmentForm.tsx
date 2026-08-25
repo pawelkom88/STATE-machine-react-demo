@@ -14,7 +14,7 @@ const initialActionState: FormActionState = {
 const createSubmitAction = (submitForm: (data: unknown) => Promise<ValidationResult>) => {
   return async (
     _prevState: FormActionState,
-    formData: globalThis.FormData
+    formData: FormData
   ): Promise<FormActionState> => {
     const rawData = Object.fromEntries(formData) as Record<string, string>;
     const result = await submitForm(rawData);
