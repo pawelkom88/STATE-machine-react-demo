@@ -32,18 +32,18 @@ const STATUS_TO_PATH: Record<EnrollmentStatus, string> = {
 
 // 1. The Sync Engine: Watches the Reducer and updates the URL
 const StateRouterSync: React.FC = () => {
-  const { state, dispatch } = useEnrollment();
+  const { enrollmentState, dispatch } = useEnrollment();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const expectedPath = STATUS_TO_PATH[state.status];
+  const expectedPath = STATUS_TO_PATH[enrollmentState.status];
 
   useEffect(() => {
     // If the reducer's state doesn't match the current URL, push the correct URL
     if (location.pathname !== expectedPath) {
       navigate(expectedPath);
     }
-  }, [state.status, expectedPath, navigate, location.pathname]);
+  }, [enrollmentState.status, expectedPath, navigate, location.pathname]);
 
   useEffect(() => {
     // Intercept browser back/forward buttons
@@ -65,24 +65,24 @@ const GuardedRoute: React.FC<{
   allowedStatuses: EnrollmentStatus[];
   children: React.ReactNode;
 }> = ({ allowedStatuses, children }) => {
-  const { state } = useEnrollment();
+  const { enrollmentState } = useEnrollment();
 
-  if (!allowedStatuses.includes(state.status)) {
+  if (!allowedStatuses.includes(enrollmentState.status)) {
     // Bouncer says NO! Redirect them to where the reducer says they actually are.
-    return <Navigate to={STATUS_TO_PATH[state.status]} replace />;
+    return <Navigate to={STATUS_TO_PATH[enrollmentState.status]} replace />;
   }
 
   return <>{children}</>;
 };
 
 const FormStep: React.FC = () => {
-  const { state } = useEnrollment();
-  return state.status === 'checkingEligibility' ? <CheckingEligibility /> : <EnrollmentForm />;
+  const { enrollmentState } = useEnrollment();
+  return enrollmentState.status === 'checkingEligibility' ? <CheckingEligibility /> : <EnrollmentForm />;
 };
 
 const SummaryStep: React.FC = () => {
-  const { state } = useEnrollment();
-  return state.status === 'enrolling' ? <Enrolling /> : <Confirmation />;
+  const { enrollmentState } = useEnrollment();
+  return enrollmentState.status === 'enrolling' ? <Enrolling /> : <Confirmation />;
 };
 
 const RouterApp: React.FC = () => {

@@ -29,7 +29,7 @@ export const EnrollmentProvider: React.FC<EnrollmentProviderProps> = ({
   );
 
   return (
-    <EnrollmentContext value={{ state, dispatch }}>
+    <EnrollmentContext value={{ enrollmentState: state, dispatch }}>
       {children}
     </EnrollmentContext>
   );

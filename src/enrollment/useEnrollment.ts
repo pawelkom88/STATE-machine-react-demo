@@ -19,20 +19,17 @@ export function useEnrollment() {
     throw new Error('useEnrollment must be used within an EnrollmentProvider');
   }
 
-  const { state, dispatch } = context;
+  const { enrollmentState, dispatch } = context;
 
   const submitForm = async (rawData: unknown): Promise<ValidationResult> => {
-    // Run single validation
     const validationResult = validateEnrollmentForm(rawData);
 
-    // Dispatch to reducer — state machine synchronizes state & validation errors
     dispatch({ type: 'applicantDetailsProvided', payload: rawData });
 
     if (!validationResult.success) {
       return validationResult;
     }
 
-    // Validation passed — fire eligibility check API
     await performEligibilityCheck(validationResult.data);
     return validationResult;
   };
@@ -91,14 +88,14 @@ export function useEnrollment() {
   };
 
   return {
-    state,
+    enrollmentState,
     dispatch,
-    price: getPrice(state.selectedCourseOption?.format),
-    formattedPrice: getFormattedPrice(state.selectedCourseOption?.format),
-    canGoBack: canGoBack(state.status),
-    isLoading: isLoading(state.status),
-    isEligible: isEligible(state.status),
-    isTerminal: isTerminal(state.status),
+    price: getPrice(enrollmentState.selectedCourseOption?.format),
+    formattedPrice: getFormattedPrice(enrollmentState.selectedCourseOption?.format),
+    canGoBack: canGoBack(enrollmentState.status),
+    isLoading: isLoading(enrollmentState.status),
+    isEligible: isEligible(enrollmentState.status),
+    isTerminal: isTerminal(enrollmentState.status),
     submitForm,
     performEligibilityCheck,
     performEnrollment,

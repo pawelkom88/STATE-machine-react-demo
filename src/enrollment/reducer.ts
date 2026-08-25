@@ -11,31 +11,37 @@ export const initialEnrollmentState: EnrollmentState = {
 };
 
 export function enrollmentReducer(
-  state: EnrollmentState,
+  enrollmentState: EnrollmentState,
   event: EnrollmentEvent
 ): EnrollmentState {
-  if (state.status === 'enrolled') {
-    return state;
+  if (enrollmentState.status === 'enrolled') {
+    return enrollmentState;
   }
 
   switch (event.type) {
     case 'enrollmentInitiated':
-      if (state.status === 'courseLanding') {
+      if (enrollmentState.status === 'courseLanding') {
         return {
-          ...state,
+          ...enrollmentState,
           status: 'enrollmentForm',
         };
       }
-      return state;
+      return enrollmentState;
 
     case 'applicantDetailsProvided': {
-      if (state.status !== 'enrollmentForm') return state;
+      if (enrollmentState.status !== 'enrollmentForm') return enrollmentState;
 
       const result = validateEnrollmentForm(event.payload);
+      const raw = (event.payload && typeof event.payload === 'object' ? event.payload : {}) as Partial<FormData>;
 
       if (!result.success) {
         return {
-          ...state,
+          ...enrollmentState,
+          formData: {
+            fullName: typeof raw.fullName === 'string' ? raw.fullName : (enrollmentState.formData?.fullName || ''),
+            email: typeof raw.email === 'string' ? raw.email : (enrollmentState.formData?.email || ''),
+            experienceLevel: (raw.experienceLevel as ExperienceLevel) || (enrollmentState.formData?.experienceLevel || 'intermediate'),
+          },
           validationErrors: {
             fieldErrors: result.fieldErrors,
             bannerMessage: result.bannerMessage,
@@ -44,7 +50,7 @@ export function enrollmentReducer(
       }
 
       return {
-        ...state,
+        ...enrollmentState,
         status: 'checkingEligibility',
         formData: result.data,
         validationErrors: null,
@@ -54,130 +60,130 @@ export function enrollmentReducer(
     }
 
     case 'eligibilityVerified':
-      if (state.status === 'checkingEligibility') {
+      if (enrollmentState.status === 'checkingEligibility') {
         return {
-          ...state,
+          ...enrollmentState,
           status: 'courseOptions',
           error: null,
           notEligibleReason: null,
         };
       }
-      return state;
+      return enrollmentState;
 
     case 'applicantDeemedIneligible':
-      if (state.status === 'checkingEligibility') {
+      if (enrollmentState.status === 'checkingEligibility') {
         return {
-          ...state,
+          ...enrollmentState,
           status: 'notEligible',
           notEligibleReason: event.reason,
           error: null,
         };
       }
-      return state;
+      return enrollmentState;
 
     case 'eligibilityVerificationFailed':
-      if (state.status === 'checkingEligibility') {
+      if (enrollmentState.status === 'checkingEligibility') {
         return {
-          ...state,
+          ...enrollmentState,
           status: 'eligibilityError',
           error: event.error,
         };
       }
-      return state;
+      return enrollmentState;
 
     case 'eligibilityVerificationRetried':
-      if (state.status === 'eligibilityError') {
+      if (enrollmentState.status === 'eligibilityError') {
         return {
-          ...state,
+          ...enrollmentState,
           status: 'checkingEligibility',
           error: null,
         };
       }
-      return state;
+      return enrollmentState;
 
     case 'learningFormatSelected':
-      if (state.status === 'courseOptions') {
+      if (enrollmentState.status === 'courseOptions') {
         return {
-          ...state,
+          ...enrollmentState,
           selectedCourseOption: event.payload,
         };
       }
-      return state;
+      return enrollmentState;
 
     case 'learningFormatConfirmed':
-      if (state.status === 'courseOptions' && state.selectedCourseOption !== null) {
+      if (enrollmentState.status === 'courseOptions' && enrollmentState.selectedCourseOption !== null) {
         return {
-          ...state,
+          ...enrollmentState,
           status: 'confirmation',
         };
       }
-      return state;
+      return enrollmentState;
 
     case 'enrollmentConfirmed':
-      if (state.status === 'confirmation') {
+      if (enrollmentState.status === 'confirmation') {
         return {
-          ...state,
+          ...enrollmentState,
           status: 'enrolling',
           error: null,
         };
       }
-      return state;
+      return enrollmentState;
 
     case 'studentEnrolled':
-      if (state.status === 'enrolling') {
+      if (enrollmentState.status === 'enrolling') {
         return {
-          ...state,
+          ...enrollmentState,
           status: 'enrolled',
           error: null,
         };
       }
-      return state;
+      return enrollmentState;
 
     case 'enrollmentProcessingFailed':
-      if (state.status === 'enrolling') {
+      if (enrollmentState.status === 'enrolling') {
         return {
-          ...state,
+          ...enrollmentState,
           status: 'enrollmentError',
           error: event.error,
         };
       }
-      return state;
+      return enrollmentState;
 
     case 'enrollmentRetried':
-      if (state.status === 'enrollmentError') {
+      if (enrollmentState.status === 'enrollmentError') {
         return {
-          ...state,
+          ...enrollmentState,
           status: 'enrolling',
           error: null,
         };
       }
-      return state;
+      return enrollmentState;
 
     case 'previousStepRequested':
-      if (state.status === 'courseOptions') {
+      if (enrollmentState.status === 'courseOptions') {
         return {
-          ...state,
+          ...enrollmentState,
           status: 'enrollmentForm',
         };
       }
 
-      if (state.status === 'confirmation') {
+      if (enrollmentState.status === 'confirmation') {
         return {
-          ...state,
+          ...enrollmentState,
           status: 'courseOptions',
         };
       }
 
-      if (state.status === 'notEligible') {
+      if (enrollmentState.status === 'notEligible') {
         return {
-          ...state,
+          ...enrollmentState,
           status: 'enrollmentForm',
           notEligibleReason: null,
         };
       }
-      return state;
+      return enrollmentState;
 
     default:
-      return state;
+      return enrollmentState;
   }
 }

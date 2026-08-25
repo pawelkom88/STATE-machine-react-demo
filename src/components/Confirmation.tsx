@@ -2,12 +2,12 @@ import React from 'react';
 import { useEnrollment } from '../enrollment/useEnrollment';
 
 export const Confirmation: React.FC = () => {
-  const { state, dispatch, formattedPrice, performEnrollment } = useEnrollment();
+  const { enrollmentState, dispatch, formattedPrice, performEnrollment } = useEnrollment();
 
   const handleConfirm = async () => {
     dispatch({ type: 'enrollmentConfirmed' });
-    if (state.formData && state.selectedCourseOption) {
-      await performEnrollment(state.formData, state.selectedCourseOption);
+    if (enrollmentState.formData && enrollmentState.selectedCourseOption) {
+      await performEnrollment(enrollmentState.formData, enrollmentState.selectedCourseOption);
     }
   };
 
@@ -24,15 +24,15 @@ export const Confirmation: React.FC = () => {
         <div className="summary-section">
           <h3>Your Details</h3>
           <p>
-            <strong>Name:</strong> {state.formData?.fullName}
+            <strong>Name:</strong> {enrollmentState.formData?.fullName}
           </p>
           <p>
-            <strong>Email:</strong> {state.formData?.email}
+            <strong>Email:</strong> {enrollmentState.formData?.email}
           </p>
           <p>
             <strong>Experience:</strong>{' '}
             <span style={{ textTransform: 'capitalize' }}>
-              {state.formData?.experienceLevel}
+              {enrollmentState.formData?.experienceLevel}
             </span>
           </p>
         </div>
@@ -44,7 +44,7 @@ export const Confirmation: React.FC = () => {
           </p>
           <p>
             <strong>Format:</strong>{' '}
-            {state.selectedCourseOption?.format === 'self-paced'
+            {enrollmentState.selectedCourseOption?.format === 'self-paced'
               ? 'Self-paced'
               : 'Instructor-led'}
           </p>

@@ -2,7 +2,7 @@ import React from 'react';
 import { useEnrollment } from '../enrollment/useEnrollment';
 
 export const EnrollmentError: React.FC = () => {
-  const { state, dispatch, performEnrollment } = useEnrollment();
+  const { enrollmentState, dispatch, performEnrollment } = useEnrollment();
 
   return (
     <div className="enrollment-card status-view">
@@ -11,15 +11,15 @@ export const EnrollmentError: React.FC = () => {
       </div>
       <h2 className="status-title text-error">Enrollment Failed</h2>
       <p className="status-message" role="alert">
-        {state.error || 'Something went wrong while processing your enrollment.'}
+        {enrollmentState.error || 'Something went wrong while processing your enrollment.'}
       </p>
       <div className="btn-group">
         <button
           className="btn btn-primary"
           onClick={async () => {
             dispatch({ type: 'enrollmentRetried' });
-            if (state.formData && state.selectedCourseOption) {
-              await performEnrollment(state.formData, state.selectedCourseOption);
+            if (enrollmentState.formData && enrollmentState.selectedCourseOption) {
+              await performEnrollment(enrollmentState.formData, enrollmentState.selectedCourseOption);
             }
           }}
         >

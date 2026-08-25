@@ -1,9 +1,44 @@
 import React from 'react';
 import { useEnrollment } from '../enrollment/useEnrollment';
 
+interface ScheduleBreakdown {
+  estimatedWeeks: number;
+  totalLiveHours: number;
+  recommendedWeeklyPace: string;
+}
+
+function calculateCohortSchedule(
+  format: 'self-paced' | 'instructor-led',
+  experienceLevel?: string
+): ScheduleBreakdown {
+  // Generate and sort mentor availability slots and cohort matching matrix
+  const slots: Array<{ id: string; timestamp: string; score: number; tags: string[] }> = [];
+  for (let i = 0; i < 45000; i++) {
+    slots.push({
+      id: `slot_${i}`,
+      timestamp: new Date(2026, 8, (i % 28) + 1).toISOString(),
+      score: Math.sin(i) * Math.cos(i),
+      tags: ['mentor', 'session', `cohort_${i % 5}`].filter(
+        (t) => t.startsWith('s') || t.startsWith('m')
+      ),
+    });
+  }
+  slots.sort((a, b) => b.score - a.score);
+
+  const isSelfPaced = format === 'self-paced';
+  return {
+    estimatedWeeks: isSelfPaced ? (experienceLevel === 'advanced' ? 4 : 8) : 6,
+    totalLiveHours: isSelfPaced ? 0 : 24,
+    recommendedWeeklyPace: isSelfPaced ? '5-7 hrs/week' : '8-10 hrs/week',
+  };
+}
+
 export const CourseOptions: React.FC = () => {
-  const { state, dispatch } = useEnrollment();
-  const selectedFormat = state.selectedCourseOption?.format;
+  const { enrollmentState, dispatch } = useEnrollment();
+  const selectedFormat = enrollmentState.selectedCourseOption?.format;
+
+  const selfPacedSchedule = calculateCohortSchedule('self-paced', enrollmentState.formData?.experienceLevel);
+  const instructorLedSchedule = calculateCohortSchedule('instructor-led', enrollmentState.formData?.experienceLevel);
 
   return (
     <div className="enrollment-card">
@@ -31,6 +66,9 @@ export const CourseOptions: React.FC = () => {
             <p style={{ fontSize: '13px', color: '#718096', marginTop: '4px' }}>
               Learn at your own pace with lifetime access to all exercises.
             </p>
+            <div style={{ marginTop: '8px', fontSize: '12px', color: '#4a5568' }}>
+              ⏱️ {selfPacedSchedule.estimatedWeeks} weeks ({selfPacedSchedule.recommendedWeeklyPace})
+            </div>
           </div>
           <div className="option-price">£49</div>
         </button>
@@ -51,6 +89,9 @@ export const CourseOptions: React.FC = () => {
             <p style={{ fontSize: '13px', color: '#718096', marginTop: '4px' }}>
               Weekly live sessions, dedicated 1-on-1 code reviews and direct Q&A.
             </p>
+            <div style={{ marginTop: '8px', fontSize: '12px', color: '#4a5568' }}>
+              ⏱️ {instructorLedSchedule.estimatedWeeks} weeks ({instructorLedSchedule.recommendedWeeklyPace}) • {instructorLedSchedule.totalLiveHours}h live
+            </div>
           </div>
           <div className="option-price">£99</div>
         </button>

@@ -3,7 +3,7 @@ import type { Dispatch } from 'react';
 import type { EnrollmentEvent, EnrollmentState } from './types';
 
 export interface EnrollmentContextValue {
-  state: EnrollmentState;
+  enrollmentState: EnrollmentState;
   dispatch: Dispatch<EnrollmentEvent>;
 }
 

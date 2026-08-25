@@ -2,7 +2,7 @@ import React from 'react';
 import { useEnrollment } from '../enrollment/useEnrollment';
 
 export const NotEligible: React.FC = () => {
-  const { state, dispatch } = useEnrollment();
+  const { enrollmentState, dispatch } = useEnrollment();
 
   return (
     <div className="enrollment-card status-view">
@@ -10,7 +10,7 @@ export const NotEligible: React.FC = () => {
         Prerequisites Not Met
       </h2>
       <div className="error-banner" role="alert">
-        {state.notEligibleReason ||
+        {enrollmentState.notEligibleReason ||
           "You do not currently meet the requirements for this course."}
       </div>
       <p className="status-message">
