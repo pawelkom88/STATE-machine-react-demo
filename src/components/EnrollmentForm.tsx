@@ -1,22 +1,33 @@
-import React from 'react';
+import React, { useActionState } from 'react';
 import { useEnrollment } from '../enrollment/useEnrollment';
+import type { ValidationResult } from '../enrollment/validation';
+
+// Initial state of the form action before submission
+const initialActionState: ValidationResult | null = null;
+
+// Action factory that forwards raw form entries to submitForm
+const createSubmitAction = (submitForm: (data: unknown) => Promise<ValidationResult>) => {
+  return async (
+    _prevState: ValidationResult | null,
+    formData: globalThis.FormData
+  ): Promise<ValidationResult | null> => {
+    const rawData = Object.fromEntries(formData);
+    return await submitForm(rawData);
+  };
+};
 
 export const EnrollmentForm: React.FC = () => {
   const { state, submitForm } = useEnrollment();
-  const fieldErrors = state.validationErrors?.fieldErrors ?? {};
-  const bannerError = state.validationErrors?.bannerMessage ?? null;
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  // React 19 useActionState manages the submission lifecycle & validation result
+  const [formState, dispatchAction, isPending] = useActionState(
+    createSubmitAction(submitForm),
+    initialActionState
+  );
 
-    const formData = new FormData(e.currentTarget);
-
-    await submitForm({
-      fullName: (formData.get('fullName') as string) ?? '',
-      email: (formData.get('email') as string) ?? '',
-      experienceLevel: (formData.get('experienceLevel') as string) ?? 'intermediate',
-    });
-  };
+  // Derive field errors and banner directly from formState
+  const fieldErrors = formState && !formState.success ? formState.fieldErrors : {};
+  const bannerError = formState && !formState.success ? formState.bannerMessage : null;
 
   return (
     <div className="enrollment-card">
@@ -27,7 +38,7 @@ export const EnrollmentForm: React.FC = () => {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate>
+      <form action={dispatchAction} noValidate>
         <div className="form-group">
           <label className="form-label" htmlFor="fullName">
             Full Name
@@ -96,6 +107,7 @@ export const EnrollmentForm: React.FC = () => {
           <button
             type="submit"
             className="btn btn-primary"
+            disabled={isPending}
           >
             Check Eligibility & Continue
           </button>

@@ -9,7 +9,7 @@ import {
   isTerminal,
 } from './selectors';
 import { checkEligibility, submitEnrollment } from '../api/mockService';
-import { validateEnrollmentForm } from './validation';
+import { validateEnrollmentForm, type ValidationResult } from './validation';
 import type { FormData, SelectedCourseOption } from './types';
 
 export function useEnrollment() {
@@ -21,18 +21,20 @@ export function useEnrollment() {
 
   const { state, dispatch } = context;
 
-  const submitForm = async (rawData: Record<string, unknown>) => {
-    // Dispatch first — reducer validates and decides whether to transition
+  const submitForm = async (rawData: unknown): Promise<ValidationResult> => {
+    // Run single validation
+    const validationResult = validateEnrollmentForm(rawData);
+
+    // Dispatch to reducer — state machine synchronizes state & validation errors
     dispatch({ type: 'applicantDetailsProvided', payload: rawData });
 
-    // Preview the result to know if validation passed
-    // (same pure function the reducer calls, so always in sync)
-    const validationResult = validateEnrollmentForm(rawData);
-    if (!validationResult.success) return;
+    if (!validationResult.success) {
+      return validationResult;
+    }
 
-    // Validation passed — reducer transitioned to checkingEligibility,
-    // so we can now fire the API call
+    // Validation passed — fire eligibility check API
     await performEligibilityCheck(validationResult.data);
+    return validationResult;
   };
 
   const performEligibilityCheck = async (formData: FormData) => {
@@ -80,6 +82,7 @@ export function useEnrollment() {
         err instanceof Error
           ? err.message
           : 'An unexpected error occurred during enrollment.';
+
       dispatch({
         type: 'enrollmentProcessingFailed',
         error: errorMessage,
