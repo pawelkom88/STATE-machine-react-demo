@@ -33,8 +33,14 @@ export const EnrollmentForm: React.FC = () => {
     initialActionState
   );
 
-  const fieldErrors = formState.result && !formState.result.success ? formState.result.fieldErrors : {};
-  const bannerError = formState.result && !formState.result.success ? formState.result.bannerMessage : null;
+  const fieldErrors =
+    formState.result && !formState.result.success
+      ? formState.result.fieldErrors
+      : {};
+  const bannerError =
+    formState.result && !formState.result.success
+      ? formState.result.bannerMessage
+      : null;
 
   const getFieldValue = (key: 'fullName' | 'email' | 'experienceLevel', fallback = '') => {
     if (formState.enteredValues && formState.enteredValues[key] !== undefined) {
