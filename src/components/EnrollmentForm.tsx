@@ -2,15 +2,26 @@ import React, { useActionState } from 'react';
 import { useEnrollment } from '../enrollment/useEnrollment';
 import type { ValidationResult } from '../enrollment/validation';
 
-const initialActionState: ValidationResult = { success: false, fieldErrors: {}, bannerMessage: "" };
+interface FormActionState {
+  result: ValidationResult | null;
+  enteredValues?: Record<string, string>;
+}
+
+const initialActionState: FormActionState = {
+  result: null,
+};
 
 const createSubmitAction = (submitForm: (data: unknown) => Promise<ValidationResult>) => {
   return async (
-    _prevState: ValidationResult,
-    formData: FormData
-  ): Promise<ValidationResult> => {
-    const rawData = Object.fromEntries(formData);
-    return await submitForm(rawData);
+    _prevState: FormActionState,
+    formData: globalThis.FormData
+  ): Promise<FormActionState> => {
+    const rawData = Object.fromEntries(formData) as Record<string, string>;
+    const result = await submitForm(rawData);
+    return {
+      result,
+      enteredValues: rawData,
+    };
   };
 };
 
@@ -22,8 +33,15 @@ export const EnrollmentForm: React.FC = () => {
     initialActionState
   );
 
-  const fieldErrors = formState.success ? {} : formState.fieldErrors;
-  const bannerError = formState.success ? null : formState.bannerMessage;
+  const fieldErrors = formState.result && !formState.result.success ? formState.result.fieldErrors : {};
+  const bannerError = formState.result && !formState.result.success ? formState.result.bannerMessage : null;
+
+  const getFieldValue = (key: 'fullName' | 'email' | 'experienceLevel', fallback = '') => {
+    if (formState.enteredValues && formState.enteredValues[key] !== undefined) {
+      return formState.enteredValues[key];
+    }
+    return enrollmentState.formData?.[key] || fallback;
+  };
 
   return (
     <div className="enrollment-card">
@@ -45,7 +63,7 @@ export const EnrollmentForm: React.FC = () => {
             type="text"
             className={`form-input ${fieldErrors.fullName ? 'has-error' : ''}`}
             placeholder="e.g. Pawel Miller"
-            defaultValue={enrollmentState.formData?.fullName || ''}
+            defaultValue={getFieldValue('fullName', '')}
             aria-invalid={!!fieldErrors.fullName}
             aria-describedby={fieldErrors.fullName ? 'fullName-error' : undefined}
           />
@@ -66,7 +84,7 @@ export const EnrollmentForm: React.FC = () => {
             type="email"
             className={`form-input ${fieldErrors.email ? 'has-error' : ''}`}
             placeholder="e.g. pawel@example.com"
-            defaultValue={enrollmentState.formData?.email || ''}
+            defaultValue={getFieldValue('email', '')}
             aria-invalid={!!fieldErrors.email}
             aria-describedby={fieldErrors.email ? 'email-error' : undefined}
           />
@@ -85,7 +103,7 @@ export const EnrollmentForm: React.FC = () => {
             id="experienceLevel"
             name="experienceLevel"
             className="form-select"
-            defaultValue={enrollmentState.formData?.experienceLevel || 'intermediate'}
+            defaultValue={getFieldValue('experienceLevel', 'intermediate')}
           >
             <option value="beginner">Beginner</option>
             <option value="intermediate">Intermediate</option>

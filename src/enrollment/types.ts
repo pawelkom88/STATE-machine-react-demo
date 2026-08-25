@@ -12,11 +12,6 @@ export interface SelectedCourseOption {
   format: CourseFormat;
 }
 
-export interface ValidationErrors {
-  fieldErrors: Partial<Record<keyof FormData, string>>;
-  bannerMessage: string;
-}
-
 export type EnrollmentStatus =
   | 'courseLanding'
   | 'enrollmentForm'
@@ -35,12 +30,11 @@ export interface EnrollmentState {
   selectedCourseOption: SelectedCourseOption | null;
   notEligibleReason: string | null;
   error: string | null;
-  validationErrors: ValidationErrors | null;
 }
 
 export type EnrollmentEvent =
   | { type: 'enrollmentInitiated' }
-  | { type: 'applicantDetailsProvided'; payload: unknown }
+  | { type: 'applicantDetailsProvided'; payload: FormData }
   | { type: 'eligibilityVerified' }
   | { type: 'applicantDeemedIneligible'; reason: string }
   | { type: 'eligibilityVerificationFailed'; error: string }

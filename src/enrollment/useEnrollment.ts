@@ -24,12 +24,11 @@ export function useEnrollment() {
   const submitForm = async (rawData: unknown): Promise<ValidationResult> => {
     const validationResult = validateEnrollmentForm(rawData);
 
-    dispatch({ type: 'applicantDetailsProvided', payload: rawData });
-
     if (!validationResult.success) {
       return validationResult;
     }
 
+    dispatch({ type: 'applicantDetailsProvided', payload: validationResult.data });
     await performEligibilityCheck(validationResult.data);
     return validationResult;
   };

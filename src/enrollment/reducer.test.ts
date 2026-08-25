@@ -21,7 +21,6 @@ describe('enrollmentReducer', () => {
         selectedCourseOption: null,
         notEligibleReason: null,
         error: null,
-        validationErrors: null,
       });
     });
   });
@@ -34,7 +33,7 @@ describe('enrollmentReducer', () => {
       expect(nextState.status).toBe('enrollmentForm');
     });
 
-    it('transitions from enrollmentForm to checkingEligibility on valid applicantDetailsProvided and stores formData', () => {
+    it('transitions from enrollmentForm to checkingEligibility on applicantDetailsProvided and stores formData', () => {
       const state: EnrollmentState = {
         ...initialEnrollmentState,
         status: 'enrollmentForm',
@@ -45,60 +44,8 @@ describe('enrollmentReducer', () => {
       });
       expect(nextState.status).toBe('checkingEligibility');
       expect(nextState.formData).toEqual(sampleFormData);
-      expect(nextState.validationErrors).toBeNull();
       expect(nextState.error).toBeNull();
       expect(nextState.notEligibleReason).toBeNull();
-    });
-
-    it('stays in enrollmentForm with validationErrors on invalid applicantDetailsProvided (empty data)', () => {
-      const state: EnrollmentState = {
-        ...initialEnrollmentState,
-        status: 'enrollmentForm',
-      };
-      const nextState = enrollmentReducer(state, {
-        type: 'applicantDetailsProvided',
-        payload: { fullName: '', email: '', experienceLevel: 'intermediate' },
-      });
-      expect(nextState.status).toBe('enrollmentForm');
-      expect(nextState.validationErrors).not.toBeNull();
-      expect(nextState.validationErrors!.fieldErrors.fullName).toBeDefined();
-      expect(nextState.validationErrors!.fieldErrors.email).toBeDefined();
-      expect(nextState.validationErrors!.bannerMessage).toBeDefined();
-    });
-
-    it('stays in enrollmentForm with validationErrors on invalid email', () => {
-      const state: EnrollmentState = {
-        ...initialEnrollmentState,
-        status: 'enrollmentForm',
-      };
-      const nextState = enrollmentReducer(state, {
-        type: 'applicantDetailsProvided',
-        payload: {
-          fullName: 'Pawel',
-          email: 'not-an-email',
-          experienceLevel: 'intermediate',
-        },
-      });
-      expect(nextState.status).toBe('enrollmentForm');
-      expect(nextState.validationErrors!.fieldErrors.email).toBeDefined();
-      expect(nextState.validationErrors!.fieldErrors.fullName).toBeUndefined();
-    });
-
-    it('clears validationErrors when valid form is submitted after previous validation failure', () => {
-      const state: EnrollmentState = {
-        ...initialEnrollmentState,
-        status: 'enrollmentForm',
-        validationErrors: {
-          fieldErrors: { fullName: 'Required' },
-          bannerMessage: 'Please fix the errors above before continuing.',
-        },
-      };
-      const nextState = enrollmentReducer(state, {
-        type: 'applicantDetailsProvided',
-        payload: sampleFormData,
-      });
-      expect(nextState.status).toBe('checkingEligibility');
-      expect(nextState.validationErrors).toBeNull();
     });
 
     it('transitions from checkingEligibility to courseOptions on eligibilityVerified', () => {
@@ -125,7 +72,7 @@ describe('enrollmentReducer', () => {
         reason: 'Beginners must take preparatory courses first.',
       };
       const nextState = enrollmentReducer(state, action);
-      
+
       expect(nextState.status).toBe('notEligible');
       expect(nextState.notEligibleReason).toBe(action.reason);
       expect(nextState.formData).toEqual(sampleFormData);
@@ -142,7 +89,7 @@ describe('enrollmentReducer', () => {
         error: 'Network timeout checking eligibility',
       };
       const nextState = enrollmentReducer(state, action);
-      
+
       expect(nextState.status).toBe('eligibilityError');
       expect(nextState.error).toBe(action.error);
       expect(nextState.formData).toEqual(sampleFormData);
@@ -216,7 +163,7 @@ describe('enrollmentReducer', () => {
         error: 'Payment processing failed',
       };
       const nextState = enrollmentReducer(state, action);
-      
+
       expect(nextState.status).toBe('enrollmentError');
       expect(nextState.error).toBe(action.error);
       expect(nextState.formData).toEqual(sampleFormData);
@@ -303,7 +250,7 @@ describe('enrollmentReducer', () => {
       expect(nextState.selectedCourseOption).toEqual(sampleOption);
     });
 
-    it('re-submitting valid form after going back updates formData and transitions to checkingEligibility', () => {
+    it('re-submitting form after going back updates formData and transitions to checkingEligibility', () => {
       const updatedFormData: FormData = {
         ...sampleFormData,
         experienceLevel: 'advanced',
