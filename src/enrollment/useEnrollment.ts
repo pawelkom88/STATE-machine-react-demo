@@ -53,6 +53,7 @@ export function useEnrollment() {
         err instanceof Error
           ? err.message
           : 'An unexpected error occurred while checking eligibility.';
+
       dispatch({
         type: 'eligibilityVerificationFailed',
         error: errorMessage,
