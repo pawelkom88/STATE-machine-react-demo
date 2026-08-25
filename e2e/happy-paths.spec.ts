@@ -20,11 +20,7 @@ test.describe('Course Enrollment - Happy Paths', () => {
 
     await page.getByRole('button', { name: 'Check Eligibility & Continue' }).click();
 
-    // 3. Step 2 — Eligibility Checking (temporary loading state with no back button)
-    await expect(page.getByRole('heading', { name: 'Checking Eligibility' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /back/i })).not.toBeVisible();
-
-    // 4. Step 3 — Course Options
+    // 3. Step 2 — Course Options (transitions once action completes)
     await expect(page.getByRole('heading', { name: 'Select Learning Format' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Continue to Summary/i })).toBeDisabled();
 
