@@ -20,12 +20,12 @@ import { Success } from './components/Success';
 const STATUS_TO_PATH: Record<EnrollmentStatus, string> = {
   courseLanding: '/',
   enrollmentForm: '/enroll/form',
-  checkingEligibility: '/enroll/eligibility',
+  checkingEligibility: '/enroll/form', // Stay on form URL while loading
   notEligible: '/enroll/not-eligible',
   eligibilityError: '/enroll/eligibility-error',
   courseOptions: '/enroll/options',
   confirmation: '/enroll/summary',
-  enrolling: '/enroll/processing',
+  enrolling: '/enroll/summary', // Stay on summary URL while processing
   enrollmentError: '/enroll/enrollment-error',
   enrolled: '/enroll/success',
 };
@@ -75,6 +75,16 @@ const GuardedRoute: React.FC<{
   return <>{children}</>;
 };
 
+const FormStep: React.FC = () => {
+  const { state } = useEnrollment();
+  return state.status === 'checkingEligibility' ? <CheckingEligibility /> : <EnrollmentForm />;
+};
+
+const SummaryStep: React.FC = () => {
+  const { state } = useEnrollment();
+  return state.status === 'enrolling' ? <Enrolling /> : <Confirmation />;
+};
+
 const RouterApp: React.FC = () => {
   return (
     <BrowserRouter>
@@ -91,16 +101,8 @@ const RouterApp: React.FC = () => {
         <Route
           path="/enroll/form"
           element={
-            <GuardedRoute allowedStatuses={['enrollmentForm']}>
-              <EnrollmentForm />
-            </GuardedRoute>
-          }
-        />
-        <Route
-          path="/enroll/eligibility"
-          element={
-            <GuardedRoute allowedStatuses={['checkingEligibility']}>
-              <CheckingEligibility />
+            <GuardedRoute allowedStatuses={['enrollmentForm', 'checkingEligibility']}>
+              <FormStep />
             </GuardedRoute>
           }
         />
@@ -131,16 +133,8 @@ const RouterApp: React.FC = () => {
         <Route
           path="/enroll/summary"
           element={
-            <GuardedRoute allowedStatuses={['confirmation']}>
-              <Confirmation />
-            </GuardedRoute>
-          }
-        />
-        <Route
-          path="/enroll/processing"
-          element={
-            <GuardedRoute allowedStatuses={['enrolling']}>
-              <Enrolling />
+            <GuardedRoute allowedStatuses={['confirmation', 'enrolling']}>
+              <SummaryStep />
             </GuardedRoute>
           }
         />
