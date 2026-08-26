@@ -9,6 +9,7 @@ interface FormActionState {
 
 const initialActionState: FormActionState = {
   result: null,
+  enteredValues: {},
 };
 
 const createSubmitAction = (submitForm: (data: unknown) => Promise<ValidationResult>) => {
@@ -18,12 +19,31 @@ const createSubmitAction = (submitForm: (data: unknown) => Promise<ValidationRes
   ): Promise<FormActionState> => {
     const rawData = Object.fromEntries(formData) as Record<string, string>;
     const result = await submitForm(rawData);
+
+    if (formData.get("intent") === "reset") {
+      return initialActionState;
+    }
+
     return {
       result,
       enteredValues: rawData,
     };
   };
 };
+
+function getFormErrors(formResult: ValidationResult | null) {
+  if (!formResult || formResult.success) {
+    return {
+      fieldErrors: {},
+      bannerError: '',
+    };
+  }
+
+  return {
+    fieldErrors: formResult.fieldErrors,
+    bannerError: formResult.bannerMessage,
+  };
+}
 
 export const EnrollmentForm: React.FC = () => {
   const { enrollmentState, submitForm } = useEnrollment();
@@ -33,14 +53,8 @@ export const EnrollmentForm: React.FC = () => {
     initialActionState
   );
 
-  const fieldErrors =
-    formState.result && !formState.result.success
-      ? formState.result.fieldErrors
-      : {};
-  const bannerError =
-    formState.result && !formState.result.success
-      ? formState.result.bannerMessage
-      : null;
+  const {fieldErrors} = getFormErrors(formState.result);
+  const {bannerError} = getFormErrors(formState.result);
 
   const getFieldValue = (key: 'fullName' | 'email' | 'experienceLevel', fallback = '') => {
     if (formState.enteredValues && formState.enteredValues[key] !== undefined) {
@@ -58,7 +72,7 @@ export const EnrollmentForm: React.FC = () => {
         </p>
       </div>
 
-      <form action={dispatchAction} noValidate>
+      <form action={dispatchAction} aria-busy={isPending} noValidate>
         <div className="form-group">
           <label className="form-label" htmlFor="fullName">
             Full Name
@@ -130,6 +144,9 @@ export const EnrollmentForm: React.FC = () => {
             disabled={isPending}
           >
             Check Eligibility & Continue
+          </button>
+          <button type="submit" name="intent" value="reset" disabled={isPending} className="btn btn-secondary">
+            reset
           </button>
         </div>
       </form>
